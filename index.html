@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" href="data:," />
+    <title>لبطة 🦆❤️</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+    <style>
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        font-family: "Cairo", system-ui, sans-serif;
+        color: #7a1f3d;
+        background: linear-gradient(160deg, #fff5f8 0%, #ffe3ee 45%, #ffd3e4 100%);
+        min-height: 100svh;
+        overflow-x: hidden;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      button, input { font-family: inherit; min-height: 2.75rem; }
+
+      /* floating hearts */
+      .hearts { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+      .hearts span {
+        position: absolute; bottom: -40px; line-height: 1;
+        animation: floatUp linear infinite;
+        will-change: transform, opacity;
+      }
+      @keyframes floatUp {
+        0% { transform: translateY(0) rotate(-8deg); opacity: 0; }
+        10% { opacity: var(--o, .5); }
+        90% { opacity: var(--o, .5); }
+        100% { transform: translateY(-110svh) rotate(10deg); opacity: 0; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .hearts span { animation: none; opacity: .35; bottom: auto; }
+        .big-heart { animation: none !important; }
+        html { scroll-behavior: auto; }
+      }
+
+      main { position: relative; z-index: 1; }
+
+      /* ---------- password gate ---------- */
+      .gate {
+        min-height: 100svh;
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        text-align: center; padding: 2rem 1.25rem;
+        transition: opacity .6s ease, transform .6s ease;
+      }
+      .gate.gone { opacity: 0; transform: scale(.96); pointer-events: none; position: absolute; inset: 0; }
+      .big-heart { width: 92px; height: 92px; filter: drop-shadow(0 14px 22px rgba(230, 40, 80, .35)); animation: beat 1.6s ease-in-out infinite; }
+      @keyframes beat {
+        0%, 100% { transform: scale(1); }
+        18% { transform: scale(1.12); }
+        36% { transform: scale(1); }
+        54% { transform: scale(1.08); }
+      }
+      .gate h1 { font-size: clamp(2.2rem, 9vw, 3.2rem); font-weight: 900; color: #c2185b; margin: 1rem 0 .5rem; line-height: 1.25; }
+      .gate-lead { font-size: clamp(1.25rem, 5vw, 1.6rem); font-weight: 900; color: #ad1457; margin: 0 0 .7rem; line-height: 1.7; }
+      .gate-text { max-width: 34rem; font-size: 1.08rem; font-weight: 700; color: #8a3355; margin: 0 auto .7rem; line-height: 2; }
+      .gate-closing { font-size: 1.15rem; font-weight: 900; color: #c2185b; margin: 0 0 1.2rem; line-height: 1.8; }
+      .gate .hint { color: #a04a68; font-size: 1rem; margin: 0 0 1.1rem; }
+      .gate form { display: flex; flex-direction: column; align-items: center; gap: .9rem; width: 100%; }
+      .gate input {
+        width: min(240px, 80vw); height: 58px;
+        border: 2px solid #f48fb1; border-radius: 16px;
+        background: #fff; color: #c2185b;
+        font-size: 1.5rem; font-weight: 800; letter-spacing: .45em; text-align: center;
+        outline: none; direction: ltr; padding-inline-start: .45em;
+        box-shadow: 0 8px 24px rgba(194, 24, 91, .12);
+      }
+      .gate input:focus { border-color: #ec407a; box-shadow: 0 8px 28px rgba(194, 24, 91, .22); }
+      .gate input::placeholder { color: #d8a7ba; letter-spacing: .45em; }
+      .gate button {
+        border: 0; cursor: pointer;
+        background: linear-gradient(135deg, #f06292, #e91e63);
+        color: #fff; font-size: 1.15rem; font-weight: 800;
+        padding: .8rem 3.2rem; border-radius: 999px;
+        box-shadow: 0 12px 26px rgba(233, 30, 99, .35);
+        transition: transform .15s ease, box-shadow .15s ease;
+      }
+      .gate button:hover { transform: translateY(-2px); box-shadow: 0 16px 32px rgba(233, 30, 99, .42); }
+      .gate button:active { transform: scale(.97); }
+      .gate .error { min-height: 1.6em; margin: 0; color: #c62828; font-weight: 700; }
+      .shake { animation: shake .45s ease; }
+      @keyframes shake {
+        0%, 100% { transform: translateX(0); }
+        20% { transform: translateX(-9px); } 40% { transform: translateX(9px); }
+        60% { transform: translateX(-6px); } 80% { transform: translateX(6px); }
+      }
+
+      /* ---------- content ---------- */
+      .content { display: none; max-width: 720px; margin: 0 auto; padding: 3.5rem 1.25rem 4.5rem; }
+      .content.open { display: block; }
+      .content section { text-align: center; margin-bottom: 3.2rem; animation: rise .8s ease both; }
+      .content section:nth-child(2) { animation-delay: .12s; }
+      .content section:nth-child(3) { animation-delay: .24s; }
+      .content section:nth-child(4) { animation-delay: .36s; }
+      @keyframes rise { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: none; } }
+      @media (prefers-reduced-motion: reduce) { .content section { animation: none; } }
+
+      .duck { width: 110px; height: auto; filter: drop-shadow(0 10px 18px rgba(194, 24, 91, .18)); }
+      .hero h2 { font-size: clamp(2.4rem, 9vw, 3.6rem); font-weight: 900; color: #c2185b; margin: .6rem 0 .4rem; }
+      .hero .lead { font-size: clamp(1.15rem, 4.5vw, 1.45rem); font-weight: 800; color: #ad1457; margin: .2rem 0; }
+      .hero p { font-size: 1.08rem; line-height: 2; color: #8a3355; max-width: 34rem; margin: .8rem auto 0; }
+
+      h3.section-title { font-size: 1.6rem; font-weight: 900; color: #c2185b; margin: 0 0 1.2rem; }
+
+      .card {
+        background: rgba(255, 255, 255, .72);
+        border: 1px solid rgba(244, 143, 177, .55);
+        border-radius: 26px; padding: 1.8rem 1.4rem;
+        box-shadow: 0 18px 40px rgba(194, 24, 91, .13);
+        backdrop-filter: blur(6px);
+      }
+      .days-num { font-size: clamp(3.4rem, 14vw, 5rem); font-weight: 900; color: #e91e63; line-height: 1.05; font-variant-numeric: tabular-nums; }
+      .days-label { font-size: 1.1rem; font-weight: 700; color: #8a3355; margin: .2rem 0 1.4rem; }
+      .units { display: grid; grid-template-columns: repeat(6, 1fr); gap: .55rem; }
+      .unit { background: #fff0f5; border: 1px solid #f8bbd0; border-radius: 16px; padding: .7rem .15rem .55rem; }
+      .unit b { display: block; font-size: 1.35rem; font-weight: 900; color: #c2185b; font-variant-numeric: tabular-nums; }
+      .unit span { font-size: .82rem; font-weight: 700; color: #a04a68; }
+      @media (max-width: 480px) {
+        .units { grid-template-columns: repeat(3, 1fr); }
+      }
+
+      .dates { display: flex; flex-direction: column; gap: .8rem; }
+      .date-row {
+        display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+        background: rgba(255, 255, 255, .72); border: 1px solid rgba(244, 143, 177, .55);
+        border-radius: 20px; padding: 1rem 1.3rem; text-align: start;
+        box-shadow: 0 10px 26px rgba(194, 24, 91, .09);
+      }
+      .date-row .what { font-weight: 800; color: #8a3355; }
+      .date-row .when { font-weight: 900; color: #e91e63; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+      .reasons { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .8rem; }
+      .reasons li {
+        background: rgba(255, 255, 255, .72); border: 1px solid rgba(244, 143, 177, .55);
+        border-radius: 20px; padding: 1rem 1.3rem;
+        font-size: 1.08rem; font-weight: 700; color: #8a3355; line-height: 1.9;
+        box-shadow: 0 10px 26px rgba(194, 24, 91, .09);
+      }
+      .reasons .h { color: #e91e63; margin-inline-end: .35rem; }
+
+      .closing { font-size: 1.3rem; font-weight: 900; color: #c2185b; line-height: 2; }
+      .sign { color: #a04a68; font-weight: 800; margin-top: .4rem; }
+    </style>
+  </head>
+  <body>
+    <div class="hearts" id="hearts" aria-hidden="true"></div>
+
+    <main>
+      <!-- بوابة كلمة السر -->
+      <div class="gate" id="gate">
+        <svg class="big-heart" viewBox="0 0 100 92" aria-hidden="true">
+          <defs>
+            <linearGradient id="hg" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#ff5a5a"/><stop offset="1" stop-color="#e01e2b"/>
+            </linearGradient>
+          </defs>
+          <path d="M50 86 C20 62 4 44 4 27 C4 12 15 3 28 3 C39 3 47 9 50 17 C53 9 61 3 72 3 C85 3 96 12 96 27 C96 44 80 62 50 86 Z" fill="url(#hg)"/>
+          <ellipse cx="30" cy="22" rx="10" ry="6" fill="#ffffff" opacity=".45" transform="rotate(-24 30 22)"/>
+        </svg>
+        <h1>لبطة 🦆❤️</h1>
+        <p class="gate-lead">مش أي حد يعدي من هنا يا بطة</p>
+        <p class="gate-text">اللي جوه ده معمول ليكي انتي بس، من أول يوم 12 / 7 وانتي مغيره حاجات كتير من غير ما تحسي</p>
+        <p class="gate-closing">كل سنة وانتي موجودة، والباقي تفاصيل</p>
+        <p class="hint">تلميح: تاريخ أول مرة اتكلمنا فيه</p>
+        <form id="gateForm" autocomplete="off">
+          <input id="pass" type="password" inputmode="numeric" maxlength="4" placeholder="••••"
+                 aria-label="كلمة السر" />
+          <button type="submit">افتحي</button>
+          <p class="error" id="error" role="alert"></p>
+        </form>
+      </div>
+
+      <!-- المحتوى -->
+      <div class="content" id="content">
+        <section class="hero">
+          <svg class="duck" viewBox="0 0 160 130" role="img" aria-label="بطة صغيرة شايلة قلب">
+            <ellipse cx="78" cy="92" rx="52" ry="34" fill="#fff7d6" stroke="#f2c94c" stroke-width="3"/>
+            <circle cx="118" cy="52" r="30" fill="#fff7d6" stroke="#f2c94c" stroke-width="3"/>
+            <path d="M142 52 q22 2 20 10 q-2 9 -20 7 Z" fill="#ff9f2e"/>
+            <circle cx="126" cy="46" r="4.5" fill="#4a2c2a"/>
+            <circle cx="128" cy="44" r="1.6" fill="#fff"/>
+            <circle cx="112" cy="60" r="6" fill="#ffb3c8" opacity=".85"/>
+            <path d="M52 84 q26 -16 44 2 q-20 20 -44 8 Z" fill="#ffe9a8" stroke="#f2c94c" stroke-width="3"/>
+            <path d="M38 44 c-4 -8 -18 -6 -18 3 c0 8 10 13 18 19 c8 -6 18 -11 18 -19 c0 -9 -14 -11 -18 -3 Z" fill="#e91e63"/>
+          </svg>
+          <h2>لبطة ❤</h2>
+          <p class="lead">سنة بتخلص وسنة بتبدأ، وانتِ أحلى حاجة حصلتلي فيها.</p>
+          <p class="lead">كل سنة وانتِ قريبة مني يا بطة، وضحكتك هي أغلى هدية.</p>
+          <p>الموقع الصغير ده معمول عشان أقولك إن وجودك في حياتي مش حاجة عادية، وإن كل يوم بيعدي وانتِ فيه بيبقى أحلى من اللي قبله.</p>
+        </section>
+
+        <section>
+          <h3 class="section-title">بقالنا سوا</h3>
+          <div class="card">
+            <div class="days-num" id="daysNum">0</div>
+            <p class="days-label">يوم من أول ما اتكلمنا</p>
+            <div class="units">
+              <div class="unit"><b id="uYears">0</b><span>سنة</span></div>
+              <div class="unit"><b id="uMonths">0</b><span>شهر</span></div>
+              <div class="unit"><b id="uDays">0</b><span>يوم</span></div>
+              <div class="unit"><b id="uHours">0</b><span>ساعة</span></div>
+              <div class="unit"><b id="uMins">0</b><span>دقيقة</span></div>
+              <div class="unit"><b id="uSecs">0</b><span>ثانية</span></div>
+            </div>
+          </div>
+        </section>
+
+        <section>
+          <h3 class="section-title">تواريخ ما تتنسيش</h3>
+          <div class="dates">
+            <div class="date-row"><span class="what">أول يوم اتكلمنا فيه</span><span class="when">12 / 7 / 2026</span></div>
+            <div class="date-row"><span class="what">النهاردة</span><span class="when" id="todayDate"></span></div>
+            <div class="date-row"><span class="what">السنة الجاية</span><span class="when">أحلى بيكي</span></div>
+          </div>
+        </section>
+
+        <section>
+          <h3 class="section-title">ليه بحبك؟</h3>
+          <ul class="reasons">
+            <li><span class="h">💗</span>عشان ضحكتك بتخلي أي يوم تقيل يعدي على خفيف</li>
+            <li><span class="h">💗</span>عشان كلامنا آخر الليل بقى أحلى وقت في يومي</li>
+            <li><span class="h">💗</span>عشان اهتمامك بيا، والاهتمام نقطة ضعفي</li>
+            <li><span class="h">💗</span>وعشان انتِ بطة حمو وبس، وده لوحده كفاية</li>
+          </ul>
+        </section>
+
+        <section>
+          <p class="closing">كل سنة وانتِ معايا يا بطة ❤</p>
+          <p class="sign">— حمو</p>
+        </section>
+      </div>
+    </main>
+
+    <script>
+      // قلوب طايرة في الخلفية
+      (function () {
+        var box = document.getElementById('hearts');
+        var colors = ['#e91e63', '#f06292', '#c2185b', '#8d6e7f'];
+        for (var i = 0; i < 30; i++) {
+          var s = document.createElement('span');
+          s.textContent = '♥';
+          s.style.left = (Math.random() * 100) + 'vw';
+          s.style.fontSize = (10 + Math.random() * 16) + 'px';
+          s.style.color = colors[i % colors.length];
+          s.style.setProperty('--o', (0.25 + Math.random() * 0.45).toFixed(2));
+          s.style.animationDuration = (7 + Math.random() * 9) + 's';
+          s.style.animationDelay = (-Math.random() * 14) + 's';
+          if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            s.style.top = (Math.random() * 95) + 'vh';
+          }
+          box.appendChild(s);
+        }
+      })();
+
+      // كلمة السر
+      var PASSWORD = '1207';
+      var gate = document.getElementById('gate');
+      var content = document.getElementById('content');
+      var input = document.getElementById('pass');
+      var error = document.getElementById('error');
+
+      function normalize(v) {
+        return v.replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); })
+                .replace(/[۰-۹]/g, function (d) { return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d); })
+                .replace(/\D/g, '');
+      }
+
+      function tryOpen() {
+        if (normalize(input.value) === PASSWORD) {
+          error.textContent = '';
+          gate.classList.add('gone');
+          content.classList.add('open');
+          startCounter();
+          window.scrollTo(0, 0);
+          setTimeout(function () { gate.style.display = 'none'; }, 700);
+        } else {
+          error.textContent = 'لا يا بطة، مش دي.. فكري في التاريخ تاني ❤';
+          input.classList.remove('shake');
+          void input.offsetWidth;
+          input.classList.add('shake');
+          input.select();
+        }
+      }
+
+      document.getElementById('gateForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        tryOpen();
+      });
+      input.addEventListener('input', function () {
+        input.value = normalize(input.value).slice(0, 4);
+        if (input.value.length === 4) tryOpen();
+      });
+
+      // العداد: من 12 / 7 / 2026
+      var START = new Date(2026, 6, 12, 0, 0, 0);
+      var timer = null;
+      function pad(n) { return String(n); }
+      function tick() {
+        var now = new Date();
+        var totalDays = Math.max(0, Math.floor((now - START) / 86400000));
+        document.getElementById('daysNum').textContent = totalDays;
+
+        var y = now.getFullYear() - START.getFullYear();
+        var m = now.getMonth() - START.getMonth();
+        var d = now.getDate() - START.getDate();
+        if (d < 0) {
+          m--;
+          d += new Date(now.getFullYear(), now.getMonth(), 0).getDate();
+        }
+        if (m < 0) { y--; m += 12; }
+        if (y < 0) { y = 0; m = 0; d = 0; }
+
+        document.getElementById('uYears').textContent = pad(y);
+        document.getElementById('uMonths').textContent = pad(m);
+        document.getElementById('uDays').textContent = pad(d);
+        document.getElementById('uHours').textContent = pad(now.getHours());
+        document.getElementById('uMins').textContent = pad(now.getMinutes());
+        document.getElementById('uSecs').textContent = pad(now.getSeconds());
+      }
+      function startCounter() {
+        var t = new Date();
+        document.getElementById('todayDate').textContent =
+          t.getDate() + ' / ' + (t.getMonth() + 1) + ' / ' + t.getFullYear();
+        tick();
+        if (!timer) timer = setInterval(tick, 1000);
+      }
+    </script>
+  </body>
+</html>
