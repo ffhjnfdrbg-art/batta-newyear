@@ -50,7 +50,7 @@
         will-change: transform, opacity;
       }
 
-      /* ---------- tap reaction : a white duck + hearts on every tap ---------- */
+      /* ---------- touch reaction : a white duck + hearts on every touch ---------- */
       #tapFx { position: fixed; inset: 0; z-index: 50; pointer-events: none; overflow: hidden; }
       #tapFx span {
         position: absolute; left: 0; top: 0; line-height: 1;
@@ -636,7 +636,7 @@
 
             <p class="letter-sign" dir="ltr">7𝑀𝑂</p>
             <p class="letter-love">بحبك</p>
-            <p class="letter-signature" dir="ltr"><span>,Your friend</span><span>Mohamed</span></p>
+            <p class="letter-signature" dir="ltr"><span>,Your love</span><span>Mohamed</span></p>
           </article>
 
           <div class="gift-bar">
@@ -1322,16 +1322,16 @@
         }
       }
 
-      /* ================= tap reaction : white duck + hearts =================
-         Every tap anywhere on the screen pops a white duck with hearts
-         flying around the tap point. It only listens (passive, pointer-
-         events: none), so buttons, the song, scrolling and the back
-         button all keep working exactly as before. A drag to scroll is
-         not a tap, so scrolling the letter stays clean. */
+      /* ================= touch reaction : white duck + hearts =================
+         Every touch anywhere on the screen pops a white duck with hearts
+         flying around the touch point, the instant her finger lands —
+         no waiting for the press to be released. It only listens
+         (passive, pointer-events: none), so buttons, the song,
+         scrolling and the back button all keep working exactly as
+         before. */
       (function tapReaction() {
         var box = document.getElementById('tapFx');
         var hearts = ['❤️', '💗', '💖', '💕', '💓', '🩷'];
-        var presses = {};
 
         function spawn(x, y) {
           while (box.childElementCount > 80) box.firstChild.remove();
@@ -1387,18 +1387,9 @@
           }
         }
 
+        /* spawn on contact itself: every touch, the moment it lands */
         document.addEventListener('pointerdown', function (e) {
-          presses[e.pointerId] = { x: e.clientX, y: e.clientY, t: performance.now() };
-        }, { passive: true });
-        document.addEventListener('pointerup', function (e) {
-          var p = presses[e.pointerId];
-          delete presses[e.pointerId];
-          if (!p) return;
-          var moved = Math.hypot(e.clientX - p.x, e.clientY - p.y);
-          if (moved <= 14 && performance.now() - p.t <= 600) spawn(e.clientX, e.clientY);
-        }, { passive: true });
-        document.addEventListener('pointercancel', function (e) {
-          delete presses[e.pointerId];
+          spawn(e.clientX, e.clientY);
         }, { passive: true });
       })();
 
