@@ -994,11 +994,13 @@
         });
       }
 
-      /* ================= her song : no button, starts on her first tap =================
+      /* ================= her song : no button, starts on the envelope tap =================
+         The song starts only when she taps the envelope itself: not on the
+         dedication screen, not anywhere else, and not when she types 2107.
          Mobile browsers only allow sound from inside a real tap, so play() is
-         called synchronously in the tap handler itself, and every tap retries
-         until the song is actually playing. No play() attempt on page load:
-         on iOS a blocked attempt can leave the element stuck silent. */
+         called synchronously in the envelope's own tap handler below. No
+         play() attempt on page load: on iOS a blocked attempt can leave the
+         element stuck silent. */
       var song = document.getElementById('song');
       /* his original file, untouched, at full volume from the first note */
       song.muted = false;
@@ -1013,11 +1015,6 @@
           if (p && p.catch) p.catch(function () { /* next tap retries */ });
         } catch (e) { /* next tap retries */ }
       }
-      document.addEventListener('pointerdown', startSong, true);
-      document.addEventListener('touchend', startSong, true);
-      document.addEventListener('click', startSong, true);
-      document.addEventListener('keydown', startSong, true);
-
       /* ================= 1 : dedication, then the envelope ================= */
       var dedicationDone = false;
       function leaveDedication() {
@@ -1036,6 +1033,7 @@
       var underEnvelope = document.getElementById('underEnvelope');
       var opened = false;
 
+      /* the one and only place the song starts: her tap on the envelope */
       onTap(document.getElementById('envelope'), function () {
         startSong();
         if (opened) return;
@@ -1050,7 +1048,6 @@
       function tryOpen() {
         if (opened) return;
         if (normalize(input.value) === PASSWORD) {
-          startSong();
           opened = true;
           error.textContent = '';
           input.blur();
